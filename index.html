@@ -27,30 +27,38 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <noscript><style>.reveal{opacity:1!important; transform:none!important;}</style></noscript>
+<style>
+/* Testata che si rimpicciolisce e resta in alto */
+.tm{--p:0;--big:clamp(46px,7.5vw,96px);position:relative;top:0;left:0;right:0;z-index:50;background:#F1ECDD;color:#1A1613;border-bottom:1px solid #1A1613}
+.tm.tm-fixed{position:fixed}
+.tm-top{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1200px;margin:0 auto;padding:0 24px;height:calc(36px*(1 - var(--p)));opacity:calc(1 - var(--p)*2);overflow:hidden;font:12px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.tm-top .tag{background:#A3241B;color:#F1ECDD;padding:2px 8px}
+.tm-title{display:block;width:max-content;margin:0 auto;padding:calc(6px + 2px*(1 - var(--p))) 0;font-family:'Fraunces',Georgia,serif;font-weight:900;line-height:1.1;font-size:calc(var(--big) - (var(--big) - 28px)*var(--p));color:inherit;text-decoration:none;white-space:nowrap}
+.tm-sub{height:calc(28px*(1 - var(--p)));opacity:calc(1 - var(--p)*2);overflow:hidden;text-align:center;font:13px 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.tm-nav{display:flex;justify-content:safe center;gap:40px;overflow-x:auto;padding:11px 24px;border-top:1px solid #1A1613;white-space:nowrap}
+.tm-nav a{color:inherit;text-decoration:none;font:13px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+.tm-nav a:hover{color:#A3241B}
+.modal-overlay{z-index:1000}
+@media(max-width:600px){.tm-top>div:last-child{display:none}.tm-sub{font-size:10px}.tm-nav{gap:20px;padding:10px 16px}.tm-nav a{font-size:11px}}
+</style>
 </head>
 <body>
 
-<header class="masthead">
-  <div class="wrap">
-    <div class="masthead-top">
-      <div>Anno I &nbsp;·&nbsp; Numero 01 &nbsp;·&nbsp; <span class="tag">Edizione digitale</span></div>
-      <div>Fondato nel 2026 -In un mondo da cambiare</div>
-    </div>
-    <div class="masthead-title-row">
-      <div class="masthead-title">L'Attivista</div>
-      <div class="masthead-sub">Foglio del nuovo pensiero politico</div>
-    </div>
+<header class="tm" id="testata">
+  <div class="tm-top">
+    <div>Anno I &nbsp;·&nbsp; Numero 01 &nbsp;·&nbsp; <span class="tag">Edizione digitale</span></div>
+    <div>Fondato nel 2026 - In un mondo da cambiare</div>
   </div>
-  <div class="rule-double"></div>
-  <div class="wrap">
-    <nav class="mainnav">
-      <a href="#manifesto">Il Manifesto</a>
-      <a href="#numeri">Ultimi Numeri</a>
-      <a href="archivio.html">Archivio Articoli</a>
-      <a href="#movimento">Il Movimento</a>
-    </nav>
-  </div>
+  <a class="tm-title" href="index.html">L'Attivista</a>
+  <div class="tm-sub">Foglio del nuovo pensiero politico</div>
+  <nav class="tm-nav">
+    <a href="#manifesto">Il Manifesto</a>
+    <a href="#numeri">Ultimi Numeri</a>
+    <a href="archivio.html">Archivio Articoli</a>
+    <a href="#movimento">Il Movimento</a>
+  </nav>
 </header>
+<div id="testata-spazio" aria-hidden="true"></div>
 
 <section class="hero">
   <div class="wrap hero-grid">
@@ -272,6 +280,30 @@
       else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
     }
   });
+})();
+</script>
+<script>
+(function(){
+  var h=document.getElementById('testata'), sp=document.getElementById('testata-spazio'), dist=1;
+  function update(){
+    var p=Math.min(Math.max(window.scrollY/dist,0),1);
+    h.style.setProperty('--p',p);
+  }
+  function measure(){
+    h.classList.add('tm-fixed');
+    h.style.setProperty('--p',1);
+    var small=h.offsetHeight;
+    h.style.setProperty('--p',0);
+    var full=h.offsetHeight;
+    sp.style.height=full+'px';
+    dist=Math.max(full-small,1);
+    document.documentElement.style.scrollPaddingTop=small+'px';
+    update();
+  }
+  window.addEventListener('scroll',update,{passive:true});
+  window.addEventListener('resize',measure);
+  if(document.fonts) document.fonts.ready.then(measure);
+  measure();
 })();
 </script>
 <script src="app.js" defer></script>
